@@ -262,7 +262,10 @@ class ClaudeCodeView(QFrame):
     def _open(self) -> None:
         """Show the card that says what is missing, or build the terminal (once) and start Claude Code in it."""
         self._claude = self._launch.find_claude()
-        if self._claude is None:
+        if self._claude is None and self._launch.in_flatpak():
+            self._show_setup("Claude Code is not installed", f"{self._launch.DOWNLOAD_NOTICE} {NEVER_SENT} until it is.",
+                             "", self._launch.DOWNLOAD_BUTTON)
+        elif self._claude is None:
             steps = (f'Install it as the <a href="{self._launch.INSTALL_URL}">Claude Code setup guide</a> says, '
                      "start <b>claude</b> once in a terminal to sign in, then come back and check again.")
             self._show_setup("Claude Code is not installed", f"{INSTALL_TEXT} {NEVER_SENT} until it is.",
@@ -271,8 +274,30 @@ class ClaudeCodeView(QFrame):
             self._stack.setCurrentIndex(TERMINAL)
             self.setup_changed.emit()
             self._checking = True
+            if self.host.settings().get(self._launch.AUTO_UPDATE_SETTING, True):
+                self.host.run_in_background(self._launch.update_claude, lambda result, error: None)
             self.host.run_in_background(lambda: self._launch.signed_in(self._claude),
                                         lambda result, error: self._on_signed_in(result if error is None else None))
+
+    def _download(self) -> None:
+        """The user clicked the download button of the Flatpak card."""
+        if not self._checking:
+            self._checking = True
+            self._show_setup("Downloading Claude Code", self._launch.DOWNLOADING, "", self._launch.DOWNLOAD_BUTTON)
+            self.setup_button.setEnabled(False)
+            self.host.run_in_background(self._launch.install_claude, self._on_downloaded)
+
+    def _on_downloaded(self, claude, error) -> None:
+        """The download ended: start Claude Code, or say why not (the card's button tries again)."""
+        self._checking = False
+        if self._closed:
+            return
+        self.setup_button.setEnabled(True)
+        if error is None:
+            self._open()
+        else:
+            self._show_setup("Claude Code could not be installed", f"{error} {NEVER_SENT} until it is.", "",
+                             self._launch.DOWNLOAD_BUTTON)
 
     def _on_signed_in(self, signed_in) -> None:
         """`claude auth status` answered: the terminal, unless Claude Code says it is signed out."""
@@ -285,9 +310,11 @@ class ClaudeCodeView(QFrame):
             self._build_terminal(self._claude)
 
     def sign_in(self) -> None:
-        """The amber card's button, and the task card's Sign in…: "Check again" looks for `claude` again, "Sign in…"
-        starts the terminal, where Claude Code asks for its login itself."""
-        if self._claude is None:
+        """The amber card's button, and the task card's Sign in…: "Check again" looks for `claude` again, the
+        download button (in a Flatpak) downloads it, "Sign in…" starts the terminal, where Claude Code asks for its login itself."""
+        if self._claude is None and self._launch.in_flatpak():
+            self._download()
+        elif self._claude is None:
             self._open()
         else:
             self._stack.setCurrentIndex(TERMINAL)

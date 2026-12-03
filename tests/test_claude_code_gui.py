@@ -167,6 +167,48 @@ def test_without_claude_the_view_says_how_to_install_it_and_starts_no_process(en
     assert env.view._stack.currentIndex() == view_module.TERMINAL
 
 
+def test_in_a_flatpak_claude_code_is_downloaded_only_when_the_user_clicks(env, monkeypatch):
+    attempts = []
+
+    def download():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise OSError("Claude Code could not be downloaded from Anthropic (offline).")
+        monkeypatch.setattr(claude_launch, "find_claude", lambda: env.fake)
+        return env.fake
+
+    monkeypatch.setattr(claude_launch, "find_claude", lambda: None)
+    monkeypatch.setattr(claude_launch, "in_flatpak", lambda: True)
+    monkeypatch.setattr(claude_launch, "install_claude", download)
+
+    def card() -> str:
+        return " ".join(label.text() for label in env.view._stack.currentWidget().findChildren(QLabel))
+
+    use_claude_code(env)
+    pump(0.3)
+    assert attempts == [] and env.view.setup_button.text() == claude_launch.DOWNLOAD_BUTTON       # it asks first
+    assert "Nothing is downloaded until you click" in card() and "400 MB" in env.view.setup_button.text()
+    env.view.setup_button.click()
+    wait_until(lambda: attempts and not env.view._checking)
+    assert env.view._stack.currentIndex() == view_module.SETUP and "downloaded from Anthropic (offline)" in card()
+    assert env.view.terminal is None
+    require_local_socket()
+    env.view.setup_button.click()
+    wait_until(lambda: env.view.session is not None and env.view.session.running)
+    assert len(attempts) == 2 and env.view._stack.currentIndex() == view_module.TERMINAL
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_the_daily_update_check_follows_the_setting(env, monkeypatch, enabled):
+    require_local_socket()
+    env.view.host.settings().set(claude_launch.AUTO_UPDATE_SETTING, enabled)
+    checks = []
+    monkeypatch.setattr(claude_launch, "update_claude", lambda: checks.append(1))
+    use_claude_code(env)
+    wait_until(lambda: env.view.session is not None and env.view.session.running)
+    assert checks == ([1] if enabled else [])
+
+
 def test_a_process_that_cannot_start_is_shown_in_the_terminal_not_raised(env, monkeypatch):
     def busy(self):
         raise OSError("port busy")

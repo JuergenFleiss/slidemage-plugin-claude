@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 
 from claude._processes import no_console_kwargs
+# the view reaches the installer through this module, like the rest of the launch
+from claude.code.install import (AUTO_UPDATE_SETTING, DOWNLOAD_BUTTON, DOWNLOAD_NOTICE, DOWNLOADING, bin_dir, in_flatpak,
+                                 install_claude, update_claude)
 from slidemage.plugin_api import Host
 from claude.code.scope import FOCUS_ENV
 from claude.code.hook import notes_editable
@@ -64,6 +67,8 @@ def _extra_dirs() -> list[Path]:
     home = Path.home()
     dirs = [home / ".local" / "bin", home / ".claude" / "local", home / ".npm-global" / "bin",
             Path("/usr/local/bin"), Path("/opt/homebrew/bin")]
+    if in_flatpak():
+        dirs.append(bin_dir())                  # the copy the plugin downloaded (install.py)
     if sys.platform == "win32":
         dirs += [Path(os.environ.get("APPDATA", home / "AppData" / "Roaming")) / "npm",
                  Path(os.environ.get("LOCALAPPDATA", home / "AppData" / "Local")) / "Programs" / "claude"]
@@ -197,6 +202,8 @@ def clean_environment(claude: Path, base: dict[str, str] | None = None) -> dict[
     env = {name: value for name, value in (os.environ if base is None else base).items() if _inherited(name)}
     env["PATH"] = os.pathsep.join([str(claude.parent), env.get("PATH", "")]) if env.get("PATH") else str(claude.parent)
     env.setdefault(MCP_TOOL_TIMEOUT_ENV, MCP_TOOL_TIMEOUT_MS)
+    if in_flatpak():
+        env.setdefault("DISABLE_AUTOUPDATER", "1")      # it writes to ~/.local, which is read-only here; install.py updates
     return env
 
 

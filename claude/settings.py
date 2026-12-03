@@ -12,8 +12,8 @@ from slidemage.plugin_api import Host
 
 
 def build(host: Host, credentials: ApiCredentials):
-    from PySide6.QtWidgets import QLineEdit, QPushButton
-    from claude.code.launch import find_claude, signed_in
+    from PySide6.QtWidgets import QCheckBox, QLineEdit, QPushButton
+    from claude.code.launch import AUTO_UPDATE_SETTING, find_claude, in_flatpak, signed_in
 
     page = host.Page()
     key = QLineEdit()
@@ -50,7 +50,8 @@ def build(host: Host, credentials: ApiCredentials):
     def check_status():
         claude = find_claude()
         if claude is None:
-            status.setText("Claude Code is not installed on this computer.")
+            status.setText("Claude Code is not installed yet: the Claude Code view offers to download it from Anthropic."
+                           if in_flatpak() else "Claude Code is not installed on this computer.")
             return
         status.setText(f"Claude Code found: {claude}. Checking sign-in…")
         check.setEnabled(False)
@@ -64,5 +65,15 @@ def build(host: Host, credentials: ApiCredentials):
                            if answer is False else "Claude Code sign-in status could not be checked.")
         host.run_in_background(lambda: signed_in(claude), done)
     check.clicked.connect(check_status)
+    if in_flatpak():
+        settings = host.settings()
+        update = QCheckBox("Keep the downloaded Claude Code up to date (looks at Anthropic once a day)")
+        update.setChecked(settings.get(AUTO_UPDATE_SETTING, True))
+
+        def save_update(checked):
+            settings.set(AUTO_UPDATE_SETTING, checked)
+            settings.save()
+        update.toggled.connect(save_update)
+        page.body.addWidget(update)
     check_status()
     return page

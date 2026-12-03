@@ -1,6 +1,6 @@
 id = "claude"
 name = "Claude"
-version = "1.6.0"
+version = "1.7.0"
 api_version = 1
 requires_slidemage = ">=1.0"
 summary = "Claude Code as the terminal beside the editor, and the Anthropic API for SlideMage's own AI features."
@@ -8,4 +8,4 @@ author = "Jürgen Fleiß"
 homepage = "https://github.com/SlideMage/slidemage-plugin-claude"
 license = "GPL-3.0-or-later"
 needs = ["Claude Code installed and signed in, or an Anthropic API key"]
-network = ["Anthropic: api.anthropic.com and Claude Code's own connections"]
+network = ["Anthropic: api.anthropic.com and Claude Code's own connections", "Anthropic: downloads.claude.ai, only in the Flatpak and only after you ask for the download of Claude Code"]
