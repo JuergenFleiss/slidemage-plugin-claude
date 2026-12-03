@@ -85,7 +85,6 @@ class ClaudeCodeView(QFrame):
         """The amber card that replaces the terminal while Claude Code cannot be used."""
         page = self.host.Surface()
         box = QVBoxLayout(page)
-        box.setAlignment(Qt.AlignmentFlag.AlignTop)
         card = QFrame()
         self.host.style_chat_widget(card, "cloud_card")
         inner = QVBoxLayout(card)
@@ -109,6 +108,7 @@ class ClaudeCodeView(QFrame):
         self.setup_button.clicked.connect(self.sign_in)
         inner.addWidget(self.setup_button, 0, Qt.AlignmentFlag.AlignLeft)
         box.addWidget(card)
+        box.addStretch(1)         # not setAlignment(AlignTop): an aligned layout gives the card its sizeHint height, not heightForWidth
         return page
 
     def _show_setup(self, title: str, text: str, steps: str, button: str) -> None:

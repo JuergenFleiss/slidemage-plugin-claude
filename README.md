@@ -26,7 +26,7 @@ would yourself: with your environment, so an `ANTHROPIC_API_KEY` or `ANTHROPIC_A
 given to Claude Code.
 
 **In the Flatpak.** SlideMage's Flatpak cannot see a Claude Code installed on your computer. The Claude Code view then offers a button, "Download
-Claude Code from Anthropic (about 400 MB)": the plugin downloads Anthropic's own build from `downloads.claude.ai` into SlideMage's data folder,
+Claude Code (400 MB)": the plugin downloads Anthropic's own build from `downloads.claude.ai` into SlideMage's data folder,
 checks it against the sha256 checksum Anthropic publishes, and uses it. Nothing is downloaded until you click. Afterwards the plugin looks for a
 newer version once a day when Claude Code starts and installs it the same way; the setting "Keep the downloaded Claude Code up to date" in
 the Claude section turns that off. Sign in as with any Claude Code. Outside the Flatpak the plugin never downloads anything.

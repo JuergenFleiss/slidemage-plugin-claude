@@ -198,6 +198,26 @@ def test_in_a_flatpak_claude_code_is_downloaded_only_when_the_user_clicks(env, m
     assert len(attempts) == 2 and env.view._stack.currentIndex() == view_module.TERMINAL
 
 
+@pytest.mark.parametrize("flatpak", [True, False])
+def test_the_not_installed_card_grows_with_its_text_in_a_narrow_panel(env, monkeypatch, flatpak):
+    monkeypatch.setattr(claude_launch, "find_claude", lambda: None)
+    monkeypatch.setattr(claude_launch, "in_flatpak", lambda: flatpak)
+    use_claude_code(env)
+    pump(0.3)
+    view = env.view
+    page = view._stack.currentWidget()
+    page.setParent(None)                       # a panel of its own: 300 px wide, with room to grow
+    page.resize(300, 800)
+    page.show()
+    pump(0.2)
+    text, button = view.setup_text, view.setup_button
+    assert text.height() == text.heightForWidth(text.width()) > text.fontMetrics().height() * 3
+    assert button.sizeHint().width() <= text.width() and button.width() >= button.sizeHint().width()
+    card = text.parentWidget()
+    assert card.height() >= card.layout().totalHeightForWidth(card.width())
+    page.close()
+
+
 @pytest.mark.parametrize("enabled", [True, False])
 def test_the_daily_update_check_follows_the_setting(env, monkeypatch, enabled):
     require_local_socket()

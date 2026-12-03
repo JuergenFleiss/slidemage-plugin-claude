@@ -33,7 +33,7 @@ TIMEOUT_S = 30
 CHUNK = 1 << 20
 UPDATE_INTERVAL_S = 24 * 3600
 AUTO_UPDATE_SETTING = "auto_update_claude_code"        # the plugin's setting, on by default; the settings page switches it
-DOWNLOAD_BUTTON = "Download Claude Code from Anthropic (about 400 MB)"
+DOWNLOAD_BUTTON = "Download Claude Code (400 MB)"
 DOWNLOAD_NOTICE = ("SlideMage runs in a sandbox here and cannot see a Claude Code of your own. It can download Claude Code from "
                    "Anthropic (downloads.claude.ai, about 400 MB) into its own data folder, check its checksum and keep it "
                    "up to date (switch that off in the settings). Nothing is downloaded until you click.")
