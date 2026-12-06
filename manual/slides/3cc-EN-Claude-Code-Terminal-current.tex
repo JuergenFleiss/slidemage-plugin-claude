@@ -1,0 +1,40 @@
+%% Included in decks: slidemage-manual
+%%
+
+% Claude plugin, manual slide 3 of 3 (2026-12-06): working with Claude Code in the assistant panel: scope, task
+% buttons, attachments, what it may not change, restarting.
+\setSlideVersion{1-0-0+}
+\begin{standardframe}{Working with Claude Code}
+	\small
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.49\linewidth}
+			\shrinklists{1}
+			\textbf{In the terminal}
+			\begin{itemize}
+				\item Ask for what you need, e.g., ``fix the LaTeX errors on this slide''; permissions and the
+				      conversation model are handled in Claude Code itself
+				\item The scope \emph{This slide} or \emph{Whole deck} says how far a request may reach; to go
+				      further, Claude Code asks you to switch
+				\item The paper clip attaches a paper, a figure or another file: Claude Code gets its \SMCode{@path}
+				      at the prompt
+				\item \emph{Restart} ends Claude Code and starts it again in the project
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.47\linewidth}
+			\shrinklists{1}
+			\textbf{Task buttons}
+			\begin{itemize}
+				\item Translate, fix LaTeX, proofread, a better title, a speaker note and more, for a slide or the
+				      whole deck
+				\item They type a ready prompt into Claude Code's input box: read it, change it, send it with
+				      \emph{Enter} yourself
+				\item Image descriptions need \emph{Cloud $\cdot$ Anthropic API} or a local model
+			\end{itemize}
+			\textbf{What it may not change}
+			\begin{itemize}
+				\item SlideMage's \SMCode{\%\%} header lines, \SMCmd{setSlideVersion} lines, frozen versions and
+				      this manual: such an edit is refused
+			\end{itemize}
+		\end{column}
+	\end{columns}
+\end{standardframe}

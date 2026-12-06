@@ -1,6 +1,6 @@
 id = "claude"
 name = "Claude"
-version = "1.6.1"
+version = "1.6.2"
 api_version = 1
 requires_slidemage = ">=1.0"
 summary = "Claude Code as the terminal beside the editor, and the Anthropic API for SlideMage's own AI features."
@@ -9,3 +9,8 @@ homepage = "https://github.com/SlideMage/slidemage-plugin-claude"
 license = "GPL-3.0-or-later"
 needs = ["Claude Code installed and signed in, or an Anthropic API key"]
 network = ["Anthropic: api.anthropic.com and Claude Code's own connections"]
+# The plugin's slides in the SlideMage manual (manual/, SlideMage 1.3 and later): its id block, then the slides in deck order.
+manual_block = "3c"
+manual_slides = ["3ca-EN-Claude-Two-Ways",
+                 "3cb-EN-Claude-Setup",
+                 "3cc-EN-Claude-Code-Terminal"]
