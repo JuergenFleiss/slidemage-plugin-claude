@@ -13,7 +13,7 @@ Claude in SlideMage, in two ways. You choose which one SlideMage uses, and can s
 
 **Task buttons on Claude Code.** The task buttons of a slide (translate, update a translation, fix LaTeX, proofread, make concise, better
 title, speaker note, make readable, rewrite and proofread a selection) and of a deck (translate missing slides, update outdated translations, fix
-LaTeX errors, summarise) type a ready prompt into Claude Code's input box. You read it, change it if you like, and send it with Enter yourself:
+LaTeX errors, summarize) type a ready prompt into Claude Code's input box. You read it, change it if you like, and send it with Enter yourself:
 SlideMage never sends it, and one click is one prompt. A button for a deck is one prompt for the whole deck, which names the deck and what
 to do, not a list of slides. If Claude Code is busy or its input box holds text, SlideMage says so and types nothing. Describing images and
 translating their descriptions need the Anthropic API or a Local model.
@@ -50,7 +50,7 @@ docs/                    plan, handover, and remaining integration gaps
 workspace integration still wait for SlideMage 3a/3b/3c. The unchanged `python3 build.py --check` reports 27 remaining
 core imports, inventoried with their waits in [docs/PLAN.md](docs/PLAN.md). This is not a release-ready plugin.
 
-`python build.py --check` checks the plugin against the catalogue's conventions: `plugin.toml`, the package and its `activate(host)`, the imports, no
+`python build.py --check` checks the plugin against the catalog's conventions: `plugin.toml`, the package and its `activate(host)`, the imports, no
 compiled files, and a `CHANGELOG.md` entry for the version. The **Check** workflow runs it on every push.
 
 `python build.py` checks and then builds `dist/claude-<version>.smplugin` (a zip of `plugin.toml`, `LICENSE` and the package) and its `.sha256`.
@@ -75,7 +75,7 @@ SLIDEMAGE_TESTS=../SlideMage/tests PYTHONPATH=../SlideMage/.worktrees/ai-host-se
 
 A published version never changes: never replace or delete its asset; a fix is a new version.
 
-## Licence
+## License
 
 GPL-3.0-or-later, see `LICENSE`. The plugin comes with no warranty: to the extent permitted by applicable law, it is
 provided "as is", without warranty of any kind, and the copyright holders are not liable for any damage arising from

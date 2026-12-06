@@ -4,7 +4,7 @@ The plugin targets SlideMage phase 7, `feature/ai-free-core` (PR #26), checked o
 
 The shared Claude settings section reads old API keys through the public legacy reader, preserves the cleared-key marker and notifies the host when the key changes. Claude Code creates its surface with `ChatSurfaceContext` for route selection, focus details, tools, attachments, and editor synchronization. The terminal widget is created before MCP/process startup so startup errors can be displayed in it. Session cancellation uses `CancelToken`; The hook uses `hook_context_from_environment` for snapshots, review and file operations. Core owns the route leases for tasks it starts; the plugin has no additional long-running route job.
 
-Before the 1.0.0 release, make the repository public in the SlideMage organization, pin CI integration tests and the manifest compatibility range to a released SlideMage containing phase 7, and register the release in the plugin catalogue. See [PLAN.md](PLAN.md) for the remaining development-only import decision.
+Before the 1.0.0 release, make the repository public in the SlideMage organization, pin CI integration tests and the manifest compatibility range to a released SlideMage containing phase 7, and register the release in the plugin catalog. See [PLAN.md](PLAN.md) for the remaining development-only import decision.
 
 ## Checks
 

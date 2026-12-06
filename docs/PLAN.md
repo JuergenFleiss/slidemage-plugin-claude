@@ -12,7 +12,7 @@ The packaged plugin has no private SlideMage imports. Integration tests still im
 
 - Make the plugin repository public in the SlideMage organization and update its homepage as appropriate.
 - Pin CI integration tests to a released SlideMage containing phase 7, and set the manifest's compatibility range to that release. The current `>=10.0` range does not establish compatibility with an unreleased API.
-- Register the release in the SlideMage plugin catalogue.
+- Register the release in the SlideMage plugin catalog.
 
 ## Needs a decision
 

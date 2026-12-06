@@ -40,7 +40,7 @@ from typing import Any
 from claude import credentials
 from slidemage.plugin_api import (
     AgentMessage, AssistantMessage, ToolCall, ToolResultsMessage, ToolSpec,
-    Cancelled, ChatReply, ProviderError,
+    Cancelled as Canceled, ChatReply, ProviderError,  # american-english: allow (name kept by SlideMage releases before the American spelling)
 )
 from claude.api._http import _HttpProvider, _error_detail, _image_media_type
 
@@ -213,8 +213,8 @@ class AnthropicProvider(_HttpProvider):
         if delay is None:
             delay = min(0.5 * 2 ** attempt, 8.0) * (1 - 0.25 * random.random())
         self._wait(delay)
-        if self._cancelled:
-            raise Cancelled("Aborted.")
+        if self._canceled:
+            raise Canceled("Aborted.")
 
     def _transport_error(self, exc: Exception) -> ProviderError:
         if isinstance(exc, TimeoutError):
@@ -227,8 +227,8 @@ class AnthropicProvider(_HttpProvider):
         uploads and reads through the shared transport."""
         conn = self._connection(parts, timeout)
         try:
-            if self._cancelled:
-                raise Cancelled("Aborted.")
+            if self._canceled:
+                raise Canceled("Aborted.")
             self._connect(conn)
             conn.request(method, path, body=body, headers=headers)
             return conn, conn.getresponse()
@@ -251,8 +251,8 @@ class AnthropicProvider(_HttpProvider):
             try:
                 conn, response = self._open(parts, method, path, body, headers, timeout)
             except (OSError, http.client.HTTPException) as exc:
-                if self._cancelled:
-                    raise Cancelled("Aborted.") from exc
+                if self._canceled:
+                    raise Canceled("Aborted.") from exc
                 if last:
                     raise self._transport_error(exc) from exc
                 self._backoff(attempt, None)
@@ -267,8 +267,8 @@ class AnthropicProvider(_HttpProvider):
                 raise _status_error(response.status, _error_detail(response.read()))
             yield response
         except (OSError, http.client.HTTPException) as exc:
-            if self._cancelled:
-                raise Cancelled("Aborted.") from exc
+            if self._canceled:
+                raise Canceled("Aborted.") from exc
             raise self._transport_error(exc) from exc
         finally:
             self._close(conn)
@@ -278,7 +278,7 @@ class AnthropicProvider(_HttpProvider):
         conn.close()
 
     def abort(self) -> None:
-        """Ends a running chat() / stream_turn() from another thread (it raises Cancelled), whether it
+        """Ends a running chat() / stream_turn() from another thread (it raises Canceled), whether it
         is connecting, waiting to retry, or blocked in a read."""
         super().abort()
         self._wake.set()
@@ -301,8 +301,8 @@ class AnthropicProvider(_HttpProvider):
             return event
 
         for raw in response:
-            if self._cancelled:
-                raise Cancelled("Aborted.")
+            if self._canceled:
+                raise Canceled("Aborted.")
             line = raw.decode("utf-8", errors="replace").rstrip("\r\n")
             if not line:
                 if data:
@@ -327,8 +327,8 @@ class AnthropicProvider(_HttpProvider):
                 message.feed(event)
                 if message.finished:
                     break
-        if self._cancelled:
-            raise Cancelled("Aborted.")
+        if self._canceled:
+            raise Canceled("Aborted.")
         if not message.finished:
             raise ProviderError("Anthropic ended the answer early.")
         return message
