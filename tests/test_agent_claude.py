@@ -22,7 +22,7 @@ from slidemage.ai.agent_types import (
     UserMessage,
 )
 from claude.api.provider import AnthropicProvider
-from slidemage.ai.providers import Cancelled, ProviderError
+from slidemage.ai.providers import Cancelled as Canceled, ProviderError  # american-english: allow (name kept by SlideMage releases before the American spelling)
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"fake"
 TOOL = ToolSpec("read_file", "Read a file.", {"type": "object", "properties": {"path": {"type": "string"}},
@@ -147,7 +147,7 @@ def test_stop_ends_a_stream_that_went_quiet(server):
     p.abort()
     thread.join(4)
     assert not thread.is_alive() and texts == ["Hello"]
-    assert isinstance(outcome[0], Cancelled)
+    assert isinstance(outcome[0], Canceled)
 
 
 # -- the client's own work: retries, the stream's events, the blocks it keeps -----------------------
@@ -221,7 +221,7 @@ def test_a_connection_error_is_retried_then_reported(server, waits):
     assert len(waits) == 2
 
 
-def test_retry_after_is_honoured_and_capped(server, waits):
+def test_retry_after_is_honored_and_capped(server, waits):
     ok = message_sse([{"type": "text", "text": "x"}])
     server.script = [(429, OVERLOADED, {"retry-after": "7"}), (429, OVERLOADED, {"retry-after": "900"}), ok]
     turn(retrying(server), [UserMessage("hi")])
@@ -316,5 +316,5 @@ def test_abort_ends_the_wait_between_retries(server):
     time.sleep(0.1)         # now in the 30 s wait
     p.abort()
     thread.join(4)
-    assert not thread.is_alive() and isinstance(outcome[0], Cancelled)
+    assert not thread.is_alive() and isinstance(outcome[0], Canceled)
     assert len(server.requests) == 1 and time.monotonic() - started < 10

@@ -15,7 +15,7 @@ import pytest
 
 from claude.api.provider import AnthropicProvider
 from claude.api._http import _shutdown_socket
-from slidemage.plugin_api import Cancelled, ProviderError, UserMessage
+from slidemage.plugin_api import Cancelled as Canceled, ProviderError, UserMessage  # american-english: allow (name kept by SlideMage releases before the American spelling)
 from fake_http import TEST_TLS_CERT, ConnectProxy, Server, StallingServer, api_key_of, message_sse, wait_for_first_piece
 
 
@@ -77,7 +77,7 @@ def test_abort_interrupts_tcp_connect_polling(monkeypatch):
         p.abort()
         worker.join(1)
         assert not worker.is_alive() and time.monotonic() - started < 1
-        assert len(outcome) == 1 and isinstance(outcome[0], Cancelled)
+        assert len(outcome) == 1 and isinstance(outcome[0], Canceled)
         assert closed.is_set() and p._sock is None
     finally:
         p.abort()
@@ -303,7 +303,7 @@ def test_abort_ends_a_stream_through_the_connect_proxy(https_server, proxy, monk
         p.abort()
         worker.join(1)
         assert not worker.is_alive() and time.monotonic() - started < 1
-        assert len(outcome) == 1 and isinstance(outcome[0], Cancelled)
+        assert len(outcome) == 1 and isinstance(outcome[0], Canceled)
     finally:
         p.abort()
         https_server.delay.set()
@@ -349,7 +349,7 @@ def test_abort_ends_stalled_connection_setup(monkeypatch, stage):
         p.abort()
         worker.join(1)
         assert not worker.is_alive() and time.monotonic() - started < 1
-        assert len(outcome) == 1 and isinstance(outcome[0], Cancelled)
+        assert len(outcome) == 1 and isinstance(outcome[0], Canceled)
     finally:
         p.abort()
         stalled.close()
@@ -395,7 +395,7 @@ def test_abort_ends_a_pending_tcp_connect(monkeypatch):
         p.abort()
         worker.join(1)
         assert not worker.is_alive() and time.monotonic() - started < 1
-        assert len(outcome) == 1 and isinstance(outcome[0], Cancelled)
+        assert len(outcome) == 1 and isinstance(outcome[0], Canceled)
     finally:
         p.abort()
         worker.join(2)
@@ -455,7 +455,7 @@ def test_abort_reaches_the_tls_socket_before_the_handshake(monkeypatch):
         assert entered.wait(2)
         p.abort()
         worker.join(1)
-        assert not worker.is_alive() and len(outcome) == 1 and isinstance(outcome[0], Cancelled)
+        assert not worker.is_alive() and len(outcome) == 1 and isinstance(outcome[0], Canceled)
         assert p._sock is None
     finally:
         p.abort()

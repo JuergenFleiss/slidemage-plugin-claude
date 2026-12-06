@@ -292,7 +292,7 @@ def test_a_failure_inside_a_request_is_an_error_response_not_a_dropped_connectio
 
 
 @pytest.mark.parametrize('hidden,failed', [(False, False), (True, False), (False, True)])
-def test_all_preview_images_are_labelled_through_mcp_serialization(mcp_tools, monkeypatch, hidden, failed):
+def test_all_preview_images_are_labeled_through_mcp_serialization(mcp_tools, monkeypatch, hidden, failed):
     client = mcp_tools
     if hidden:
         deck = client.workspace.context().deck.path

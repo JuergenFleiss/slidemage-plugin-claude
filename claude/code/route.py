@@ -48,9 +48,10 @@ PROMPTS = {
     "fix_latex_deck": "Fix the LaTeX errors in the slides of {deck} that have lint errors (list_slides flags them): for "
                       "each, run lint on it, then fix each listed error with the smallest change, using modify_slide. "
                       "Change nothing else.",
-    "summarise_deck": "Summarise the deck {deck} for me: what it covers, in slide order, in a few short paragraphs in "
+    "summarize_deck": "Summarize the deck {deck} for me: what it covers, in slide order, in a few short paragraphs in "
                       "the slides' language. Read its slides with list_slides. Do not change any file.",
 }
+PROMPTS["summarise_deck"] = PROMPTS["summarize_deck"]  # american-english: allow (older SlideMage names the task so)
 MODELS = ("sonnet", "haiku", "opus")
 EFFORTS = ("low", "medium", "high")
 

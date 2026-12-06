@@ -207,7 +207,7 @@ PROJECT_ENVS = ("SLIDEMAGE_PROJECT", "SLIDEMASTER_PROJECT")
 
 def environment(token: str, project: Path, claude: Path, base: dict[str, str] | None = None,
                 focus_file: Path | None = None) -> dict[str, str]:
-    """The terminal's environment: the user's own login, colour, the token and the hook's project/focus.
+    """The terminal's environment: the user's own login, color, the token and the hook's project/focus.
 
     The host owns entry-point dispatch. Preserve its inherited PYTHONPATH without guessing a source tree.
     """

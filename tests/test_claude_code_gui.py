@@ -214,7 +214,7 @@ def test_typing_resize_theme_exit_restart_and_shutdown(env):
     env.view.terminal.view.page().runJavaScript("refit(); refit();")
     pump(0.3)
     assert reported == []
-    # the colours follow the app theme
+    # the colors follow the app theme
     seen = []
     env.view.terminal.bridge.theme.connect(seen.append)
     env.window.theme.apply = lambda: None       # applying the QSS to the whole app would slow every later test
@@ -259,7 +259,7 @@ def test_typing_resize_theme_exit_restart_and_shutdown(env):
 def test_claude_code_reads_the_unsaved_buffer_and_the_focus_through_mcp(env):
     start_view(env)
     env.window.open_slide_editor(env.path)
-    file = env.window.centre.source.file_for(env.path)
+    file = env.window.center.source.file_for(env.path)
     file.editor.replace_selection("% typed in the editor\n")
     client = Client(env.view.session._server)
     focus = on_thread(lambda: client.text("get_focus"))
@@ -326,7 +326,7 @@ def rewrite(path, text):
 
 def open_slide(env, dirty=False):
     env.window.open_slide_editor(env.path)
-    file = env.window.centre.source.file_for(env.path)
+    file = env.window.center.source.file_for(env.path)
     if dirty:
         file.editor.replace_selection("% typed\n")
     return file
@@ -366,7 +366,7 @@ def test_ctrl_s_saves_the_open_file_from_the_window_whichever_view_has_the_focus
     file = open_slide(watch)
     file.editor.replace_selection("% saved from afar\n")
     assert file.dirty
-    watch.window.centre.preview.setFocus()                     # not the editor
+    watch.window.center.preview.setFocus()                     # not the editor
     shortcuts = [s for s in watch.window.findChildren(QShortcut) if s.key() == QKeySequence("Ctrl+S")]
     assert len(shortcuts) == 1 and shortcuts[0].context() == Qt.ShortcutContext.WindowShortcut
     shortcuts[0].activated.emit()
@@ -391,7 +391,7 @@ def test_a_dirty_buffer_is_not_overwritten_and_reload_from_disk_takes_claudes_ve
 def test_keep_my_edits_lets_the_next_save_replace_the_file_on_disk(watch, monkeypatch):
     bib = watch.root / "SlideMage.bib"
     watch.window.open_slide_editor(bib)
-    file = watch.window.centre.source.file_for(bib)
+    file = watch.window.center.source.file_for(bib)
     file.editor.replace_selection("% my note\n")
     bib.write_text(bib.read_text() + "% claude's note\n")
     stamp = bib.stat().st_mtime_ns + 2_000_000_000
@@ -423,11 +423,11 @@ def test_other_files_refresh_the_lists_and_hidden_places_are_ignored(watch, monk
 
 
 def test_the_preview_of_a_slide_that_is_not_open_in_the_editor_learns_it_is_older(watch, monkeypatch):
-    centre = watch.window.centre
-    monkeypatch.setattr(centre, "disk_changed", lambda path: None)       # in Preview the file is not loaded
-    monkeypatch.setattr(type(centre), "path", property(lambda self: watch.path))
+    center = watch.window.center
+    monkeypatch.setattr(center, "disk_changed", lambda path: None)       # in Preview the file is not loaded
+    monkeypatch.setattr(type(center), "path", property(lambda self: watch.path))
     refreshed = []
-    monkeypatch.setattr(centre, "refresh", lambda: refreshed.append(1))
+    monkeypatch.setattr(center, "refresh", lambda: refreshed.append(1))
     rewrite(watch.path, LF.replace("First point", "Claude's point"))
     watch.sync.poll()
     assert refreshed == [1]
