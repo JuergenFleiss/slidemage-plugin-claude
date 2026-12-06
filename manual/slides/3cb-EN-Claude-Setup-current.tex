@@ -1,0 +1,39 @@
+%% Included in decks: slidemage-manual
+%%
+
+% Claude plugin, manual slide 2 of 3 (2026-12-06): setting up Claude Code or an API key, and choosing models.
+\setSlideVersion{1-0-0+}
+\begin{standardframe}{Setting up Claude}
+	\small
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.49\linewidth}
+			\shrinklists{1}
+			\textbf{Claude Code}
+			\begin{enumerate}
+				\item Install Claude Code (\SMCode{claude.com/claude-code}), so that \SMCode{claude} runs in a
+				      terminal
+				\item Sign in once: run \SMCode{claude} and type \SMCode{/login}, or click \emph{Sign in\ldots} on the
+				      amber card in the assistant panel
+				\item \emph{Settings} $\rightarrow$ \emph{AI}, section \emph{Claude}: \emph{Check Claude Code status}
+				      says whether it is found and signed in
+			\end{enumerate}
+			Your environment reaches Claude Code: an \SMCode{ANTHROPIC\_API\_KEY} there, or Bedrock, Vertex or
+			Foundry settings, decide how it signs in
+		\end{column}
+		\begin{column}{0.47\linewidth}
+			\shrinklists{1}
+			\textbf{Anthropic API}
+			\begin{enumerate}
+				\item Create a key in Anthropic's console
+				\item \emph{Settings} $\rightarrow$ \emph{AI}, section \emph{Claude}: paste it into \emph{Anthropic
+				      API key}, then \emph{Save key}; the line below says where it is kept
+			\end{enumerate}
+			\textbf{Choosing models} in \emph{AI setup}
+			\begin{itemize}
+				\item Claude Code: Sonnet, Haiku or Opus, each at effort low, medium or high; \emph{Switch now}
+				      restarts it on the new choice and keeps the conversation
+				\item API: a Claude model per task, for the chat, image descriptions, translations and fixes
+			\end{itemize}
+		\end{column}
+	\end{columns}
+\end{standardframe}
