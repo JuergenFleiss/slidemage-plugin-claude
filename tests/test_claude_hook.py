@@ -237,3 +237,51 @@ def test_a_slidemage_without_the_image_methods_leaves_bash_alone(root):
             raise AttributeError(name)               # an older HookContext has no image methods
     claude_hook.record_write(OldContext(), bash(root, "PreToolUse"))
     claude_hook.record_write(OldContext(), bash(root, "PostToolUse"))
+
+
+# -- the SlideMage manual (read-only from SlideMage 1.3) -------------------------------------------------------
+
+def test_the_manual_deck_is_read_only(ctx, root, monkeypatch):
+    if not hasattr(ctx, "read_only_reason"):
+        pytest.skip("this SlideMage has no read-only manual yet (1.3)")
+    from slidemage import slide_protection
+    monkeypatch.delenv(slide_protection.EDIT_MANUAL_ENV, raising=False)
+    (root / "decks" / "manual.tex").write_text("\\decktags{manual}\n\\section{Intro}\n", encoding="utf-8")
+    deck = event(root, "Edit", old_string="\\section{Intro}", new_string="\\section{Start}")
+    deck["tool_input"]["file_path"] = str(root / "decks" / "manual.tex")
+    reason = claude_hook.blocked_reason(ctx, deck)
+    assert reason and "manual.tex" in reason and "SlideMage manual" in reason
+
+    monkeypatch.setenv(slide_protection.EDIT_MANUAL_ENV, "1")           # an extension author's computer
+    assert claude_hook.blocked_reason(ctx, deck) is None
+
+
+def test_the_reason_slidemage_gives_blocks_the_edit_before_any_other_rule(ctx, root):
+    class ManualContext:
+        def __init__(self, inner):
+            self.inner = inner
+
+        def __getattr__(self, name):
+            return getattr(self.inner, name)
+
+        def read_only_reason(self, path):
+            return f"{path.name} is part of the manual" if path.name == CURRENT else None
+
+    assert claude_hook.blocked_reason(ManualContext(ctx), edit(root, "First point", "1st point")) == (
+        f"{CURRENT} is part of the manual")
+    assert claude_hook.blocked_reason(ManualContext(ctx), edit(root, "First", "1st", FROZEN)).startswith(FROZEN)
+
+
+def test_a_slidemage_without_read_only_reason_still_checks_the_rest(ctx, root):
+    class OlderContext:
+        def __init__(self, inner):
+            self.inner = inner
+
+        def __getattr__(self, name):
+            if name == "read_only_reason":
+                raise AttributeError(name)            # a HookContext before SlideMage 1.3
+            return getattr(self.inner, name)
+
+    assert claude_hook.blocked_reason(OlderContext(ctx), edit(root, "First point", "1st point")) is None
+    assert claude_hook.blocked_reason(OlderContext(ctx), edit(root, "\\setSlideVersion{1-0-0}", "")) == (
+        PROTECTED_MESSAGE)
