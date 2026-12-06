@@ -11,6 +11,7 @@ plugin_api.protected_spans reports them, is refused, and a frozen version (-vX-Y
 v0.14.25 those are the '%%' lines at the top of a slide and its \\setSlideVersion line, and the ordinary '%' notes at
 the top are editable; before, the whole comment block at the top was protected. \\vbox to 0pt{...} blocks are not
 protected since SlideMage v9.4.0. The messages say whichever rule the running SlideMage applies (notes_editable).
+From SlideMage 1.3 the slides and the deck of the SlideMage manual are read-only too (HookContext.read_only_reason).
 Everything else, and anything this hook cannot work out (except a slide that exists but cannot be read), is allowed: it must never get in the way of a
 call that is fine, and a crash is only a warning. It cannot judge what a Bash command does to a file, but it notes which
 image files a Bash command changed, so that the slides including them are marked for review (record_shell).
@@ -117,6 +118,12 @@ def blocked_reason(ctx: Any, event: dict) -> str | None:
     outside = claude_scope.edit_problem(claude_scope.load(os.environ.get(claude_scope.FOCUS_ENV)), ctx.root, path)
     if outside:
         return outside
+    # A slide or the deck of the SlideMage manual, which SlideMage keeps up to date: read-only (SlideMage 1.3 and
+    # later; an older SlideMage has no such method and its manual is editable).
+    read_only = getattr(ctx, "read_only_reason", None)
+    reason = read_only(path) if read_only is not None else None
+    if reason:
+        return reason
     kind = ctx.slide_kind(path)
     if kind == "frozen":
         return FROZEN_MESSAGE.format(name=path.name)
