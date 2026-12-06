@@ -196,7 +196,8 @@ def test_failed_insertion_returns_existing_slide_and_retry_never_duplicates(mcp_
     id_slug = created.name.removesuffix("-current.tex")
     path = created.relative_to(mcp.root).as_posix()
     text = result["content"][0]["text"]
-    assert id_slug in text and path in text and f"insert_slide(slide='{id_slug}', after='abc')" in text
+    assert id_slug in text and path in text
+    assert f"insert_slide(slide='{id_slug}', deck='decks/test.tex', after='abc')" in text
     assert (created, None) in mcp.workspace.changed and deck.read_bytes() == original_deck
     id_store = mcp.workspace.project.slide_ids_csv.read_bytes()
     slide_text = created.read_bytes()
