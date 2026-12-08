@@ -3,3 +3,6 @@
 tools/check_american_english.py
 # Legal text, left as written.
 LICENSE*
+
+# The summary task's old name, quoted in the test that checks both names are still answered.
+tests/test_american_names.py:"summarise"
