@@ -1,6 +1,6 @@
 id = "claude"
 name = "Claude"
-version = "1.6.2"
+version = "1.6.3"
 api_version = 1
 requires_slidemage = ">=1.0"
 summary = "Claude Code as the terminal beside the editor, and the Anthropic API for SlideMage's own AI features."
