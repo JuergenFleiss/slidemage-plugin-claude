@@ -106,6 +106,27 @@ def test_the_token_goes_to_the_child_by_environment_only(tmp_path):
     assert "s3cret" not in " ".join(claude_launch.build_command(claude, URL, host=FakeHost(tmp_path)))
 
 
+@pytest.mark.parametrize("frozen, platform, original, expected", [
+    (True, "linux", None, None),
+    (True, "linux", "/system/lib", "/system/lib"),
+    (False, "linux", None, "/bundle/lib"),
+    (True, "darwin", None, "/bundle/lib"),
+], ids=["frozen-unset", "frozen-restored", "source", "not-linux"])
+def test_a_packaged_linux_app_does_not_pass_its_own_libraries_to_claude_code(monkeypatch, tmp_path, frozen,
+                                                                              platform, original, expected):
+    """Regression: node in a Claude Code hook loaded the packaged app's older libcrypto and failed to start."""
+    monkeypatch.setattr(claude_launch.sys, "platform", platform)
+    if frozen:
+        monkeypatch.setattr(claude_launch.sys, "frozen", True, raising=False)
+    else:
+        monkeypatch.delattr(claude_launch.sys, "frozen", raising=False)
+    base = {"PATH": "/usr/bin", "LD_LIBRARY_PATH": "/bundle/lib"}
+    if original is not None:
+        base["LD_LIBRARY_PATH_ORIG"] = original
+    env = claude_launch.environment("t", tmp_path, tmp_path / "claude", base)
+    assert env.get("LD_LIBRARY_PATH") == expected
+
+
 def test_the_environment_keeps_the_host_pythonpath_without_guessing_a_source_tree(tmp_path):
     env = claude_launch.environment("t", tmp_path, tmp_path / "claude", {"PATH": "/usr/bin", "PYTHONPATH": "/mine"})
     assert env["PYTHONPATH"] == "/mine"

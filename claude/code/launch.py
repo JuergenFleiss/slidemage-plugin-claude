@@ -195,6 +195,14 @@ def clean_environment(claude: Path, base: dict[str, str] | None = None) -> dict[
     """The app's environment as the user set it, without the markers of a Claude Code session SlideMage was
     started from, and with `claude`'s own folder on PATH (an npm install runs through `node` found there)."""
     env = {name: value for name, value in (os.environ if base is None else base).items() if _inherited(name)}
+    if sys.platform == "linux" and getattr(sys, "frozen", False):
+        # A packaged SlideMage puts its own libraries on LD_LIBRARY_PATH; inherited, they replace the system's for
+        # every program Claude Code starts (node in a plugin hook failed on the bundled, older libcrypto).
+        original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        if original is None:
+            env.pop("LD_LIBRARY_PATH", None)
+        else:
+            env["LD_LIBRARY_PATH"] = original
     env["PATH"] = os.pathsep.join([str(claude.parent), env.get("PATH", "")]) if env.get("PATH") else str(claude.parent)
     env.setdefault(MCP_TOOL_TIMEOUT_ENV, MCP_TOOL_TIMEOUT_MS)
     return env
